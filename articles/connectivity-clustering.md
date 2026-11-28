@@ -55,6 +55,8 @@ fetch connectivity each time, we fetch a connection table once with
 
 ids <- cf_ids(aedes = "group:36155")
 cf_meta(ids) %>% select(id, serial_id, side, group, nblast_group)
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
 #>                    id serial_id side group nblast_group
 #> 1  648518347546516862     36155    R 36155        36155
 #> 2  648518347589781091     36156    L 36155        36155
@@ -71,6 +73,14 @@ cf_meta(ids) %>% select(id, serial_id, side, group, nblast_group)
 
 x <- multi_connection_table(ids, partners = c("in", "out"), threshold = 5,
                             group = FALSE)
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
 #> Warning in fafbseg::cam_meta(ids = ids, ignore.case = ignore.case, fixed = fixed, : Dropping 1 rows containing duplicate root_ids!
 #> You can inspect all 2 rows with duplicate ids by doing:
 #> attr(df, 'duprows')
@@ -112,6 +122,8 @@ cf_cosine_plot(x, group = "group", labRow = "{side}_{serial_id}")
 #> Warning in coconat::partner_summary2adjacency_matrix(x[["inputs"]], inputcol =
 #> groupcol, : Dropping: 4259/4477 neurons representing 49907/59475 synapses due
 #> to missing ids!
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
 ```
 
 ![](connectivity-clustering_files/figure-html/cluster-group-1.png)
@@ -127,6 +139,8 @@ cf_cosine_plot(x, group = "pgroup", labRow = "{side}_{serial_id}")
 #> Warning in coconat::partner_summary2adjacency_matrix(x[["inputs"]], inputcol =
 #> groupcol, : Dropping: 4256/4477 neurons representing 49877/59475 synapses due
 #> to missing ids!
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
 ```
 
 ![](connectivity-clustering_files/figure-html/cluster-pgroup-1.png)
@@ -180,6 +194,8 @@ cf_cosine_plot(x, group = "pgroup2", labRow = "{side}_{serial_id}")
 #> Warning in coconat::partner_summary2adjacency_matrix(x[["inputs"]], inputcol =
 #> groupcol, : Dropping: 4256/4477 neurons representing 49877/59475 synapses due
 #> to missing ids!
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
 ```
 
 ![](connectivity-clustering_files/figure-html/custom-1.png)
@@ -211,9 +227,19 @@ interconnected, as these are, so we drop those first.
 
 ids_lh <- cf_ids(aedes = "group:30221|30225")
 x_lh <- multi_connection_table(ids_lh, threshold = 5, group = FALSE)
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
 
 qkeys <- keys(ids_lh)
 qside <- cf_meta(ids_lh) %>% select(query_key = key, query_side = side)
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
 
 x_lr <- x_lh %>%
   # drop connections among the query neurons
@@ -229,18 +255,18 @@ x_lr <- x_lh %>%
     pgroup_lr = if_else(is.na(pgroup) | is.na(lat), NA, paste0(pgroup, lat)))
 x_lr
 #> # A tibble: 281 × 52
-#>    post_id  pre_id weight supervoxel_id serial_id point_xyz side  class subclass
-#>    <int64> <int64>  <int> <chr>         <chr>     <chr>     <chr> <chr> <chr>   
-#>  1    6e17    6e17     93 741706516442… 11451     17815,18… R     cb_i… ALPN    
-#>  2    6e17    6e17     64 755076577165… 10959     27167.48… L     cb_i… ALPN    
-#>  3    6e17    6e17     63 755076577164… 10957     27182.10… L     cb_i… ALPN    
-#>  4    6e17    6e17     60 742410203885… 11419     17934,17… R     cb_i… ALPN    
-#>  5    6e17    6e17     54 742410203885… 11419     17934,17… R     cb_i… ALPN    
-#>  6    6e17    6e17     54 742410203885… 11419     17934,17… R     cb_i… ALPN    
-#>  7    6e17    6e17     54 741706516442… 11451     17815,18… R     cb_i… ALPN    
-#>  8    6e17    6e17     53 755076577165… 10959     27167.48… L     cb_i… ALPN    
-#>  9    6e17    6e17     50 755076577165… 10959     27167.48… L     cb_i… ALPN    
-#> 10    6e17    6e17     40 755076577165… 10959     27167.48… L     cb_i… ALPN    
+#>    post_id  pre_id weight supervoxel_id serial_id point_xyz subclass side  class
+#>    <int64> <int64>  <int> <chr>         <chr>     <chr>     <chr>    <chr> <chr>
+#>  1    6e17    6e17     93 741706516442… 11451     17815,18… ALPN     R     cb_i…
+#>  2    6e17    6e17     64 755076577165… 10959     27167.48… ALPN     L     cb_i…
+#>  3    6e17    6e17     63 755076577164… 10957     27182.10… ALPN     L     cb_i…
+#>  4    6e17    6e17     60 742410203885… 11419     17934,17… ALPN     R     cb_i…
+#>  5    6e17    6e17     54 742410203885… 11419     17934,17… ALPN     R     cb_i…
+#>  6    6e17    6e17     54 742410203885… 11419     17934,17… ALPN     R     cb_i…
+#>  7    6e17    6e17     54 741706516442… 11451     17815,18… ALPN     R     cb_i…
+#>  8    6e17    6e17     53 755076577165… 10959     27167.48… ALPN     L     cb_i…
+#>  9    6e17    6e17     50 755076577165… 10959     27167.48… ALPN     L     cb_i…
+#> 10    6e17    6e17     40 755076577165… 10959     27167.48… ALPN     L     cb_i…
 #> # ℹ 271 more rows
 #> # ℹ 43 more variables: type <chr>, group <chr>, nblast_group <chr>,
 #> #   notes <chr>, proofreader <chr>, annotator <chr>, lineage <chr>,
@@ -276,6 +302,8 @@ cf_cosine_plot(x_lr, group = "pgroup_lr",
 #> Warning in coconat::partner_summary2adjacency_matrix(x[["inputs"]], inputcol =
 #> groupcol, : Dropping: 27/86 neurons representing 200/1540 synapses due to
 #> missing ids!
+#> Warning in flywire_updateids(x[todo], svids = svids[todo], timestamp =
+#> timestamp, : unable to update 1 ids with bad supervoxel info
 ```
 
 ![](connectivity-clustering_files/figure-html/cluster-ipsi-contra-1.png)

@@ -54,6 +54,12 @@
 <code>aedes_synapse_data(timestamp=)</code> brings a snapshot forward to the requested time in memory, without writing to disk. (<a href="https://github.com/flyconnectome/aedes/issues/36" class="external-link">#36</a>, <a href="https://github.com/flyconnectome/aedes/issues/38" class="external-link">#38</a>)</li>
 <li>Smaller snapshot files: one root id file, zstd level 19 parquet and no centroid columns (<code>static.parquet</code> 2.9 GB to 1.8 GB). (<a href="https://github.com/flyconnectome/aedes/issues/28" class="external-link">#28</a>, <a href="https://github.com/flyconnectome/aedes/issues/31" class="external-link">#31</a>)</li>
 <li>Fixes for empty integer64 lookups on older bit64 (<a href="https://github.com/flyconnectome/aedes/issues/39" class="external-link">#39</a>) and downloads of manifests listing only full snapshots (<a href="https://github.com/flyconnectome/aedes/issues/40" class="external-link">#40</a>).</li>
+<li>New <code><a href="../reference/aedes_synapse_capture.html">aedes_synapse_capture()</a></code>, <code><a href="../reference/aedes_synapse_capture.html">aedes_capture_summary()</a></code> and <code><a href="../reference/aedes_plot_capture.html">aedes_plot_capture()</a></code>: the fraction of all synapses captured by bodies ranked by proofreading tier then synapse count, optionally by region. New <code><a href="../reference/aedes_synapses_in_mesh.html">aedes_synapses_in_mesh()</a></code> finds synapses inside a neuropil mesh.</li>
+<li>The snapshot server can compute capture curves after each publish for the QC dashboard (<code>SYNSNAP_CAPTURE=1</code>, see <code>inst/scripts/synsnap-capture.R</code>).</li>
+<li>
+<code>synsnap-cron.sh</code> now exports every variable in its env file, so <code>SYNSNAP_THREADS</code> takes effect.</li>
+<li>
+<code><a href="../reference/aedes_snapshot_url.html">aedes_snapshot_url()</a></code> is exported.</li>
 <li>
 <code><a href="../reference/aedes_predict_group.html">aedes_predict_group()</a></code> takes the type-derived id from the whole <code>aedes_main</code> table, so a neuron’s <code>pgroup</code> no longer depends on which other neurons are in the query. (<a href="https://github.com/flyconnectome/aedes/issues/45" class="external-link">#45</a>)</li>
 <li>Documentation audit: corrected examples and descriptions, the synapse snapshot docs, and a new Axis conventions section in <code>aedes_neuropil_mesh</code> documenting the mirrored Aedes axes. (<a href="https://github.com/flyconnectome/aedes/issues/44" class="external-link">#44</a>)</li>

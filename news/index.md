@@ -60,6 +60,21 @@ snapshots vignette. Note also that the default `aedes.version` is now
   ([\#39](https://github.com/flyconnectome/aedes/issues/39)) and
   downloads of manifests listing only full snapshots
   ([\#40](https://github.com/flyconnectome/aedes/issues/40)).
+- New
+  [`aedes_synapse_capture()`](../reference/aedes_synapse_capture.md),
+  [`aedes_capture_summary()`](../reference/aedes_synapse_capture.md) and
+  [`aedes_plot_capture()`](../reference/aedes_plot_capture.md): the
+  fraction of all synapses captured by bodies ranked by proofreading
+  tier then synapse count, optionally by region. New
+  [`aedes_synapses_in_mesh()`](../reference/aedes_synapses_in_mesh.md)
+  finds synapses inside a neuropil mesh.
+- The snapshot server can compute capture curves after each publish for
+  the QC dashboard (`SYNSNAP_CAPTURE=1`, see
+  `inst/scripts/synsnap-capture.R`).
+- `synsnap-cron.sh` now exports every variable in its env file, so
+  `SYNSNAP_THREADS` takes effect.
+- [`aedes_snapshot_url()`](../reference/aedes_snapshot_url.md) is
+  exported.
 - [`aedes_predict_group()`](../reference/aedes_predict_group.md) takes
   the type-derived id from the whole `aedes_main` table, so a neuron’s
   `pgroup` no longer depends on which other neurons are in the query.
