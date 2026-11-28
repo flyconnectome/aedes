@@ -51,6 +51,9 @@ reference:
   - aedes_download_snapshot
   - aedes_synapse_data
   - aedes_snapshot_url
+  - aedes_synapse_capture
+  - aedes_plot_capture
+  - aedes_synapses_in_mesh
 
 - title: Low level CAVE access
   contents:
