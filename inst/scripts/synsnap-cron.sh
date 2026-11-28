@@ -11,6 +11,8 @@
 #   SYNSNAP_ROOT  snapshot folder (with static.parquet and a full snapshot)
 #   SYNSNAP_DEST  folder served over https to publish into
 #   SYNSNAP_THREADS  DuckDB threads (optional)
+#   SYNSNAP_CAPTURE  set to 1 to also run synsnap-capture.R (synapse capture
+#                    curves for the QC dashboard; needs FlyTable access)
 #
 # Each run makes any missing materialisation version checkpoints, and
 # 20:00 UTC ones for days without a version, from the last week, publishes
@@ -30,6 +32,16 @@ exec flock -n "$SYNSNAP_ROOT/.synsnap-cron.lock" Rscript -e '
   threads <- Sys.getenv("SYNSNAP_THREADS")
   if (nzchar(threads)) options(aedes.duckdb_threads = as.integer(threads))
   cat(format(Sys.time(), tz = "UTC", usetz = TRUE), "\n")
-  s <- aedes:::aedes_synsnap_server(Sys.getenv("SYNSNAP_ROOT"), Sys.getenv("SYNSNAP_DEST"))
-  cat("built:", if (length(s$built)) s$built else "nothing", "\n")
+  s <- tryCatch(aedes:::aedes_synsnap_server(Sys.getenv("SYNSNAP_ROOT"),
+                                             Sys.getenv("SYNSNAP_DEST")),
+                error = function(e) e)
+  if (!inherits(s, "error"))
+    cat("built:", if (length(s$built)) s$built else "nothing", "\n")
+  # capture for already published snapshots is still worth doing when the
+  # update failed
+  cap <- if (identical(Sys.getenv("SYNSNAP_CAPTURE"), "1")) tryCatch(
+    source(system.file("scripts/synsnap-capture.R", package = "aedes",
+                       mustWork = TRUE), local = new.env()),
+    error = function(e) e)
+  for (e in list(s, cap)) if (inherits(e, "error")) stop(e)
 '
