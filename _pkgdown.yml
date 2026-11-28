@@ -50,6 +50,7 @@ reference:
   - aedes_build_snapshot
   - aedes_download_snapshot
   - aedes_synapse_data
+  - aedes_snapshot_url
 
 - title: Low level CAVE access
   contents:

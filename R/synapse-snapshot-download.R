@@ -95,9 +95,23 @@ aedes_snapshot_refresh <- function(root,
   invisible(as.character(res))
 }
 
-# Address of the published snapshots: the aedes.snapshot_url option, or the
-# standard one. Its folder name is a hash of the L2 ids of a fixed root id, so
-# working it out needs access to the aedes chunkedgraph (done once a session).
+#' Address of the published synapse snapshots
+#'
+#' @description Returns the https address that synapse snapshots (and files
+#'   derived from them) are published at, as used by
+#'   [aedes_download_snapshot()].
+#'
+#' @details The address is the `aedes.snapshot_url` option when set.
+#'   Otherwise it is the standard one, whose folder name is a hash of the L2
+#'   ids of a fixed root id, so working it out needs access to the aedes CAVE
+#'   datastack (done once a session).
+#'
+#' @return A character string.
+#' @export
+#' @examples
+#' \dontrun{
+#' jsonlite::fromJSON(file.path(aedes_snapshot_url(), "status.json"))
+#' }
 aedes_snapshot_url <- function() {
   url <- getOption("aedes.snapshot_url")
   if (!is.null(url) && nzchar(url)) return(url)

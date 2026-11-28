@@ -31,6 +31,7 @@ ungroups (use `group = NA`).
   centroid columns (`static.parquet` 2.9 GB to 1.8 GB). (#28, #31)
 * Fixes for empty integer64 lookups on older bit64 (#39) and downloads of
   manifests listing only full snapshots (#40).
+* `aedes_snapshot_url()` is exported.
 * `aedes_predict_group()` takes the type-derived id from the whole `aedes_main`
   table, so a neuron's `pgroup` no longer depends on which other neurons are
   in the query. (#45)
