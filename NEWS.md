@@ -31,6 +31,15 @@ ungroups (use `group = NA`).
   centroid columns (`static.parquet` 2.9 GB to 1.8 GB). (#28, #31)
 * Fixes for empty integer64 lookups on older bit64 (#39) and downloads of
   manifests listing only full snapshots (#40).
+* New `aedes_synapse_capture()`, `aedes_capture_summary()` and
+  `aedes_plot_capture()`: the fraction of all synapses captured by bodies ranked
+  by proofreading tier then synapse count, optionally by region. New
+  `aedes_synapses_in_mesh()` finds synapses inside a neuropil mesh.
+* The snapshot server can compute capture curves after each publish for the QC
+  dashboard (`SYNSNAP_CAPTURE=1`, see `inst/scripts/synsnap-capture.R`).
+* `synsnap-cron.sh` now exports every variable in its env file, so
+  `SYNSNAP_THREADS` takes effect.
+* `aedes_snapshot_url()` is exported.
 * `aedes_predict_group()` takes the type-derived id from the whole `aedes_main`
   table, so a neuron's `pgroup` no longer depends on which other neurons are
   in the query. (#45)

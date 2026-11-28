@@ -38,6 +38,7 @@ Suggests:
     duckdb,
     jsonlite,
     Morpho,
+    natcpp (>= 0.3.2),
     gifski,
     ggplot2,
     knitr,
