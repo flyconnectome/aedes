@@ -35,6 +35,8 @@ ungroups (use `group = NA`).
   `aedes_plot_capture()`: the fraction of all synapses captured by bodies ranked
   by proofreading tier then synapse count, optionally by region. New
   `aedes_synapses_in_mesh()` finds synapses inside a neuropil mesh.
+* `synsnap-cron.sh` now exports every variable in its env file, so
+  `SYNSNAP_THREADS` takes effect.
 * `aedes_snapshot_url()` is exported.
 * `aedes_predict_group()` takes the type-derived id from the whole `aedes_main`
   table, so a neuron's `pgroup` no longer depends on which other neurons are

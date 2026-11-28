@@ -20,10 +20,12 @@
 # previous one is still going.
 set -eu
 ENVFILE="${SYNSNAP_ENV:-$HOME/.synsnap-cron}"
+# export everything the env file sets (FLYTABLE_TOKEN, SYNSNAP_THREADS etc)
+set -a
 [ -f "$ENVFILE" ] && . "$ENVFILE"
+set +a
 : "${SYNSNAP_ROOT:?set SYNSNAP_ROOT}"
 : "${SYNSNAP_DEST:?set SYNSNAP_DEST}"
-export SYNSNAP_ROOT SYNSNAP_DEST
 exec flock -n "$SYNSNAP_ROOT/.synsnap-cron.lock" Rscript -e '
   threads <- Sys.getenv("SYNSNAP_THREADS")
   if (nzchar(threads)) options(aedes.duckdb_threads = as.integer(threads))
