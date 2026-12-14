@@ -12,6 +12,9 @@ aedes_meta(
   version = NULL,
   timestamp = NULL,
   unique = FALSE,
+  translate_ids = NA,
+  expiry = 0,
+  refresh = FALSE,
   ...
 )
 
@@ -22,11 +25,16 @@ aedes_ids(
   unique = FALSE,
   version = NULL,
   timestamp = NULL,
+  expiry = 0,
+  refresh = FALSE,
   ...
 )
 }
 \arguments{
-\item{ids}{Root IDs (character/int64) or a query string like \code{"class:ALPN"}.}
+\item{ids}{Root IDs (character/int64), a query string like \code{"class:ALPN"}, a
+single string of comma/space-separated ids (\code{"id1, id2, id3"}) or a
+neuroglancer URL (including shortened state URLs), from which the visible
+segments are used.}
 
 \item{ignore.case}{For query strings, whether to ignore case.}
 
@@ -40,23 +48,51 @@ rather than regular expressions (default FALSE).}
 \item{unique}{Whether to drop duplicate \code{root_id} rows (with duplicates
 attached as an attribute).}
 
-\item{...}{Additional arguments passed to \code{\link[fafbseg:cam_meta]{fafbseg::cam_meta()}} (e.g.
-cache controls such as \code{expiry}, \code{refresh}).}
+\item{translate_ids}{Whether to bring explicitly supplied \code{ids} forward to
+the requested \code{version}/\code{timestamp} before matching (see Details).
+\code{NA} (the default) decides automatically.}
+
+\item{expiry}{Cache expiry in seconds passed to \code{\link[fafbseg:cam_meta]{fafbseg::cam_meta()}}.
+Defaults to \code{0}, always checking for updates so you see the latest
+metadata; set a positive value to trust the cache within that window, or
+\code{Inf} to use the on-disk cache without checking.}
+
+\item{refresh}{Logical passed to \code{\link[fafbseg:cam_meta]{fafbseg::cam_meta()}}; if \code{TRUE} force a
+complete re-download of the table, ignoring any cache.}
+
+\item{...}{Additional arguments passed to \code{\link[fafbseg:cam_meta]{fafbseg::cam_meta()}}.}
 }
 \value{
 For \code{aedes_meta()}, a data.frame of metadata. For \code{aedes_ids()}, a
 vector of root IDs.
 }
 \description{
-Return metadata about Aedes neurons from FlyTable
+By default \code{aedes_meta()} and \code{aedes_ids()} tell you exactly
+what is in FlyTable: its rows and root ids as stored there (except rows
+with status \code{duplicate} or \code{bad_nucleus}, which \code{\link[fafbseg:cam_meta]{fafbseg::cam_meta()}} drops
+by default; pass \code{drop_status = character(0)} to keep them). Unlike most
+aedes functions they do not follow the \code{aedes.version} option (see
+\code{\link[=aedes_set_version]{aedes_set_version()}}). You can still time travel by giving a \code{version}
+(e.g. \code{"latest"}) or a \code{timestamp} (e.g. \code{"now"}), which maps the root
+ids to that time.
 }
 \details{
 When \code{version} or \code{timestamp} are specified, root ids in the
 returned data frame will be mapped to the corresponding timepoint using the
 \code{supervoxel_id} column. When no version/timestamp is specified then ids
 will be simply as returned by the flytable (which updates them every half
-hour). If you want to be sure that ids match the most up to date state of
+hour, so they can lag recent edits). If you want to be sure that ids match the most up to date state of
 the segmentation possible then you can ask for \code{timestamp='now'}.
+
+For a \strong{query string} the match happens against that mapped table, so no
+further work is needed. For \strong{explicit root \code{ids}} the join is by
+\code{root_id}, so ids that are stale relative to the requested timepoint would
+silently fail to match. \code{translate_ids} guards against this by bringing the
+supplied ids forward with \code{\link[fafbseg:flywire_latestid]{fafbseg::flywire_latestid()}} first. The default
+(\code{NA}) turns this on only when it is both needed and meaningful: explicit
+ids are supplied \emph{and} a \code{version}/\code{timestamp} is given. With no
+version/timestamp nothing is translated, since the flytable is simply at
+the state of its last half-hourly update.
 }
 \examples{
 \dontrun{

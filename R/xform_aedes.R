@@ -141,31 +141,32 @@ xform_aedes <- function(x,
   check_package_available("Morpho")
 
   from_aedes <- .is_aedes_space(sample)
-  fly <- if (from_aedes) reference else sample
+  fly_space <- if (from_aedes) reference else sample
   # FlyWire is the space our own registration lands in, so it needs no bridge;
   # everything else is handed to xform_brain() with FlyWire as the entry point.
-  direct <- .is_flywire_space(fly)
+  direct <- .is_flywire_space(fly_space)
   if (!direct) check_package_available("nat.templatebrains")
 
   if (from_aedes) {
     # nm -> microns: both the bundled registration and the natverse FlyWire
     # bridge are defined in microns (nm input silently falls outside it).
     x_um <- if (units == "nm") x / 1e3 else x
-    fw <- nat::xform(x_um, reg = .aedes_flywire_reg("flywire"), subset = subset, ...)
+    flywire_um <- nat::xform(x_um, reg = .aedes_flywire_reg("flywire"), subset = subset, ...)
     if (direct) {
-      return(if (units == "nm") fw * 1e3 else fw)
+      return(if (units == "nm") flywire_um * 1e3 else flywire_um)
     }
     # leaving EM space: the target template brain defines its own units, so we
     # hand over microns and do NOT convert the result back.
-    .bridge(fw, sample = "FLYWIRE", reference = fly, via = via)
+    .bridge(flywire_um, sample = "FLYWIRE", reference = fly_space, via = via)
   } else {
-    fw <- if (direct) {
+    # Fly side first: reach FlyWire microns, directly or through the bridging graph.
+    flywire_um <- if (direct) {
       if (units == "nm") x / 1e3 else x
     } else {
-      .bridge(x, sample = fly, reference = "FLYWIRE", via = via)
+      .bridge(x, sample = fly_space, reference = "FLYWIRE", via = via)
     }
-    aed <- nat::xform(fw, reg = .aedes_flywire_reg("aedes"), subset = subset, ...)
-    if (units == "nm") aed * 1e3 else aed
+    aedes_um <- nat::xform(flywire_um, reg = .aedes_flywire_reg("aedes"), subset = subset, ...)
+    if (units == "nm") aedes_um * 1e3 else aedes_um
   }
 }
 
@@ -181,8 +182,8 @@ xform_aedes <- function(x,
 # there is still no path, say what actually governs that rather than repeating
 # xform_brain()'s terse message.
 .bridge <- function(x, sample, reference, via = NULL) {
-  for (p in c("nat.flybrains", "nat.jrcbrains", "elmr")) {
-    requireNamespace(p, quietly = TRUE)
+  for (bridging_package in c("nat.flybrains", "nat.jrcbrains", "elmr")) {
+    requireNamespace(bridging_package, quietly = TRUE)
   }
   tryCatch(
     nat.templatebrains::xform_brain(
@@ -222,11 +223,13 @@ xform_aedes <- function(x,
   # reverse cost of the old 3000-point copy, for 3.5 s per applyTransform() against 1.4 s, and still
   # 4.8x faster than shipping the field unthinned (16.7 s). Do NOT raise lambda to compensate --
   # measured monotonically worse across 1e3 and 1e4, with the reverse direction collapsing to 0.088.
-  f <- if (to == "flywire") {
+  registration_file <- if (to == "flywire") {
     "aedes_flywire_8000_tps.rds"
   } else {
     "flywire_aedes_8000_tps.rds"
   }
-  cf <- readRDS(system.file("extdata", f, package = "aedes", mustWork = TRUE))
-  function(xyz, ...) Morpho::applyTransform(xyz, cf)
+  tps_coefficients <- readRDS(
+    system.file("extdata", registration_file, package = "aedes", mustWork = TRUE)
+  )
+  function(xyz, ...) Morpho::applyTransform(xyz, tps_coefficients)
 })

@@ -9,6 +9,21 @@ test_that("aedes_set_version updates package option", {
   expect_equal(getOption("aedes.version"), "now")
 })
 
+test_that("aedes_ids returns FlyTable ids as is unless given a time", {
+  got <- NULL
+  local_mocked_bindings(
+    aedes_get_version = function(...) list(version = 519L, timestamp = NULL),
+    aedes_meta = function(ids, version, timestamp, ...) {
+      got <<- list(version = version, timestamp = timestamp)
+      data.frame(root_id = "1")
+    })
+  withr::local_options(aedes.version = "now")
+  expect_equal(aedes_ids("class:x"), "1")
+  expect_equal(got, list(version = NULL, timestamp = NULL))
+  aedes_ids("class:x", version = "latest")
+  expect_equal(got, list(version = 519L, timestamp = NULL))
+})
+
 cam_meta_aedes <- function(...) {
   fafbseg::cam_meta(..., table = "aedes_main")
 }
@@ -120,4 +135,54 @@ test_that("aedes_meta and cam_meta unique mode agree on row ids", {
   skip_if(inherits(ref, "try-error") || inherits(got, "try-error"), "Skipping: no metadata access for unique mode comparison")
 
   expect_setequal(as.character(got$root_id), as.character(ref$root_id))
+})
+
+test_that("aedes_set_meta skips ids whose only rows are unusable", {
+  live <- live_aedes_main()
+  skip_if(!length(live$single) || !length(live$only),
+          "no usable/unusable rows to exercise")
+  a <- live$single[1]
+  u <- live$only[1]
+  expect_message(
+    res <- aedes_set_meta(data.frame(root_id = c(a, u), class = "DNp"),
+                          annotator = FALSE),
+    "Skipping 1 id")
+  expect_identical(res[["_id"]], live_usable_row(live, a)[["_id"]])
+
+  # nothing left to write is not an error
+  expect_message(
+    res <- aedes_set_meta(data.frame(root_id = u, class = "DNp"),
+                          annotator = FALSE),
+    "Skipping 1 id")
+  expect_equal(nrow(res), 0L)
+})
+
+# functions defined here count as aedes functions for aedes_now()
+aenv <- new.env(parent = asNamespace("aedes"))
+local(envir = aenv, {
+  inner <- function() {
+    Sys.sleep(0.01)
+    aedes_now()
+  }
+  outer <- function(x) c(inner(), x, inner())
+  versions <- function() list(aedes_get_version()$timestamp,
+                              aedes_get_version()$timestamp)
+})
+
+test_that("'now' is one time for each outermost aedes call", {
+  # including a lazy argument forced inside the outer call
+  res <- aenv$outer(aenv$inner())
+  expect_length(unique(res), 1L)
+  expect_gt(as.numeric(aenv$outer(1)[1]), as.numeric(res[1]))
+})
+
+test_that("aedes_get_version resolves 'now' once per call and accepts times", {
+  withr::local_options(aedes.version = "now")
+  res <- try(aenv$versions(), silent = TRUE)
+  skip_if(inherits(res, "try-error"), "Skipping: unable to choose aedes segmentation")
+  expect_identical(res[[1]], res[[2]])
+  t0 <- as.POSIXct("2026-10-01 12:00:00", tz = "UTC")
+  withr::local_options(aedes.version = t0)
+  expect_equal(aedes_get_version()$timestamp, t0)
+  expect_null(aedes_get_version()$version)
 })

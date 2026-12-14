@@ -8,6 +8,33 @@
 \description{
 Access to the in progress Aedes aegypti dataset. Organised as a thin wrapper around the fafbseg package. Includes support for adding aedes as a dataset supported by coconatfly.
 }
+\section{Package Options}{
+ \itemize{
+
+\item{\code{aedes.version}} Default materialisation selector used by
+\code{\link{aedes_get_version}} (and, transitively, everything that pins a
+timestamp -- \code{\link{aedes_partner_summary}},
+\code{\link{aedes_use_snapshot}} and the coconatfly functions). The
+FlyTable write functions and \code{\link{aedes_soma_position}} always use
+the current state.
+\code{\link{aedes_meta}} and \code{\link{aedes_ids}} do not use it: by
+default they return exactly what is in FlyTable. Accepts
+\code{"now"} (set when the package loads, unless already set),
+\code{"latest"}, an integer materialisation version or an explicit
+timestamp. Set with \code{\link{aedes_set_version}} or
+\code{options(aedes.version = ...)}, e.g. in your \code{.Rprofile}.
+
+\item{\code{aedes.initials}} Default curator initials appended to the
+\code{annotator} / \code{proofreader} multi-select columns when
+\code{annotator = TRUE} / \code{proofreader = TRUE} (overridden by the
+\code{initials} argument of \code{\link{aedes_add_neurons}}). Consumed by
+\code{\link{aedes_add_neurons}}, \code{\link{aedes_set_meta}} and
+\code{\link{aedes_set_group}}. Set once per session with
+\code{options(aedes.initials = "XY")}.
+
+}
+}
+
 \seealso{
 Useful links:
 \itemize{
@@ -19,6 +46,11 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Gregory Jefferis \email{jefferis@gmail.com} (\href{https://orcid.org/0000-0002-0587-9355}{ORCID})
+
+Authors:
+\itemize{
+  \item Gregory Jefferis \email{jefferis@gmail.com} (\href{https://orcid.org/0000-0002-0587-9355}{ORCID})
+}
 
 }
 \keyword{internal}

@@ -4,30 +4,206 @@
 \alias{aedes_add_neurons}
 \title{Add new neurons (and update existing ones) in the aedes_main flytable}
 \usage{
-aedes_add_neurons(ids, dryrun = TRUE, ...)
+aedes_add_neurons(
+  ids,
+  dryrun = TRUE,
+  ...,
+  soma = TRUE,
+  side = TRUE,
+  status = c("adequate", "to_review", "needs_extending", "incomplete", "missing soma"),
+  required = c("superclass", "status"),
+  initials = getOption("aedes.initials"),
+  annotator = TRUE,
+  proofreader = FALSE,
+  wipe = FALSE,
+  group = FALSE
+)
 }
 \arguments{
-\item{ids}{Root ids of neurons to add or update.}
+\item{ids}{Root ids of neurons to add or update, or a data.frame carrying a
+\code{root_id} column plus any per-row metadata columns (see Details). Ids must
+be valid (non-\code{0}, non-\code{NA}) flywire ids; they are brought to the current
+root id before matching.}
 
 \item{dryrun}{If \code{TRUE} (the default) no writes are performed; the function
 returns the data frames that would have been used.}
 
-\item{...}{Additional columns to set on each row (e.g. \code{cell_class = "KC"}).
-Recycled across all input ids.}
+\item{...}{Additional columns to set on each row (e.g. \code{class = "KC"}).
+Recycled across all input ids. Values here always win over the auto-fill
+below.}
+
+\item{soma}{If \code{TRUE} (the default), auto-fill \code{soma_xyz} and \code{nucleus_id}
+from \code{\link[=aedes_soma_position]{aedes_soma_position()}} using its \code{"auto"} cascade. A method name
+(e.g. \code{soma = "nucleus"}) restricts the auto-fill to that method, so that
+neurons without a nucleus match are left blank rather than given an
+L2-derived estimate. \code{FALSE} disables the auto-fill.}
+
+\item{side}{If \code{TRUE} (the default), auto-fill \code{side} from
+\code{\link[=aedes_point_side]{aedes_point_side()}} applied to the soma; falls back to the L2 key point
+(with a warning) for ids where the soma cascade returns nothing. A
+character value (e.g. \code{side = "L"}) is instead written to the \code{side}
+column directly, as if passed via \code{...}.}
+
+\item{status}{FlyTable status. A shortlist of the common values is exposed
+in the signature for tab-completion. Any other value is live-checked
+against the vocabulary already present in \code{aedes_main}; unknown values
+error. Must be supplied unless \code{"status"} is removed from \code{required}.}
+
+\item{required}{Columns that must be supplied (via \code{...}, or via \code{status}).
+Defaults to \code{c("superclass", "status")}. Set to \code{character(0)} to skip the
+check.}
+
+\item{initials}{Curator initials written to the \code{annotator} / \code{proofreader}
+columns when those arguments are \code{TRUE}. Defaults to
+\code{getOption("aedes.initials")}; give a value to override it for this call.}
+
+\item{annotator}{Multi-select \code{annotator} column write policy. \code{TRUE}
+(the default) appends \code{initials} to the cell; \code{FALSE}
+leaves the column alone; a character vector (or comma-joined string)
+appends those tokens explicitly. On existing rows the tokens are merged
+with the current cell contents (unique, sorted).}
+
+\item{proofreader}{Multi-select \code{proofreader} column write policy. Same
+accepted values as \code{annotator}; defaults to \code{FALSE} (leave the column
+alone).}
+
+\item{wipe}{If \code{TRUE}, replace the target multi-select column(s) with just
+the new tokens instead of merging with existing cell contents. Default
+\code{FALSE} (append).}
+
+\item{group}{Grouping for the added neurons. \code{FALSE} (the default) leaves the
+\code{group} column alone. \code{TRUE} groups the newly-added neurons via
+\code{\link[=aedes_set_group]{aedes_set_group()}} immediately after insertion (only when
+\code{dryrun = FALSE}). A single serial_id-style group id (a positive whole
+number) is instead written directly into the \code{group} column and uploaded
+with the rows, exactly as a per-row \code{group} column of a data.frame \code{ids}
+would be.}
 }
 \value{
 A list. With \code{dryrun = TRUE} it has elements \code{up} (rows that would
 be updated) and/or \code{new} (rows that would be appended). With
-\code{dryrun = FALSE} only \code{new} is returned (so the caller can see which
-\code{point_xyz} values were chosen).
+\code{dryrun = FALSE} it has \code{new} (the appended rows, so the caller can see the
+chosen \code{point_xyz}/\code{supervoxel_id}) and, when \code{group = TRUE}, \code{group} (the
+\code{\link[=aedes_set_group]{aedes_set_group()}} preview); updated rows are not returned on a live
+write, so the list is empty when no rows are appended.
 }
 \description{
-Brings the supplied \code{ids} to the current segmentation timestamp,
-reads the \code{aedes_main} table fresh, and pins both sides to the same
-timestamp via \code{\link[=aedes_sequential_update]{aedes_sequential_update()}} so that join-by-\code{root_id} is
-reliable. Rows whose \code{root_id} is already present are updated with any
-extra columns supplied via \code{...}; rows that are absent are appended with a
-\code{point_xyz} computed by \code{\link[=aedes_key_point]{aedes_key_point()}}. \code{supervoxel_id} and
-\code{serial_id} are left blank — a server-side process fills them in from
-\code{point_xyz}.
+Upserts rows in the \code{aedes_main} FlyTable: absent \code{root_id}s
+are appended, present ones are updated with any extra columns supplied
+via \code{...} or as columns of a data.frame \code{ids}. This is the entry point
+when you have a set of neurons that
+may or may not already be tracked; for pure metadata edits on rows that
+are already present use \code{\link[=aedes_set_meta]{aedes_set_meta()}}, and for group assignment use
+\code{\link[=aedes_set_group]{aedes_set_group()}}.
+
+Newly appended rows get an auto-computed \code{point_xyz} (via
+\code{\link[=aedes_key_point]{aedes_key_point()}}), and their \code{root_id} and \code{supervoxel_id} are written
+directly rather than left for the server to backfill -- so a later add of
+the same neuron is recognised as an update rather than silently appended a
+second time (\code{serial_id} is assigned by FlyTable on insert). The input
+\code{ids} and a fresh read of \code{aedes_main} are pinned to the same segmentation
+timestamp so that join-by-\code{root_id} is reliable.
+}
+\details{
+By default the function also auto-fills \code{soma_xyz}, \code{nucleus_id}
+and \code{side} for each row via \code{\link[=aedes_soma_position]{aedes_soma_position()}} and
+\code{\link[=aedes_point_side]{aedes_point_side()}}. When the soma cascade returns no position for an id
+the fallback for \code{side} is \code{\link[=aedes_point_side]{aedes_point_side()}} on the L2 key point, and
+a warning naming the affected ids is issued.
+
+Auto-fill columns (\code{soma_xyz}, \code{nucleus_id}, \code{side}, \code{point_xyz}) never
+overwrite a non-NA value on an existing row. Values passed via \code{...}
+always win over the auto-fill and always overwrite on existing rows.
+
+Rows with status \code{duplicate}, \code{bad_nucleus} or \code{not_a_neuron} are never
+updated: a neuron that also has a normal row is matched to that row, and
+one whose only rows have these statuses is skipped with a message rather
+than added again.
+
+Computing a new row's \code{supervoxel_id} needs a \code{point_xyz} (the auto key
+point, or one supplied by the caller). Any new id for which no key point
+could be computed and none was supplied is still added, but with a warning
+and a blank \code{supervoxel_id}/\code{point_xyz} (its \code{root_id} is written
+regardless).
+
+With \code{group = TRUE} and \code{dryrun = FALSE} the freshly-added neurons are
+passed to \code{\link[=aedes_set_group]{aedes_set_group()}} after insertion, minting a fresh group for
+them in the same call -- deferred because the group id is derived from
+the \code{serial_id}s FlyTable assigns on insert. Passing an explicit group id
+instead (\verb{group = <serial_id>}) needs no such round trip: the id is written
+into the \code{group} column and uploaded with the rows, and so also shows up in
+a \code{dryrun = TRUE} preview.
+
+\code{ids} may instead be a data.frame with a \code{root_id} column; its other
+columns are folded in as per-row metadata, exactly as if passed via \code{...}
+but with one value per id rather than a single recycled value. A column
+supplied in both the data.frame and \code{...} is an error. A data.frame column
+that names an auto-fill column (\code{soma_xyz}, \code{nucleus_id}, \code{side},
+\code{point_xyz}) simply overrides the auto-fill for that column, the same way
+a \code{...} value would.
+
+\code{ids} are efficiently mapped to the latest segmentation state (with
+\code{\link[fafbseg:flywire_latestid]{fafbseg::flywire_latestid()}}) before use, so distinct inputs (e.g.
+historical versions of one proofread neuron) can collapse onto the same
+root id. Such duplicates are dropped with a warning when every annotation
+column supplied via \code{...} is a single value recycled across all rows.
+However, if any \code{...} column carries multiple values (a vector longer than
+one) the collision is an error, since it may not be clear which value to
+keep -- supply duplicate-free \code{ids}, or one value per column. Note that
+invalid ids (\code{0}, \code{NA} or malformed) are rejected up front.
+}
+\examples{
+\dontrun{
+# Set your curator initials once per session (appended to the `annotator`
+# column)
+options(aedes.initials = "GJ")
+
+# Dry run first: see the frames that would be written. Two new neurons,
+# both central brain intrinsic neurons of class KC. status is required;
+# the shortlist in the signature gives tab-completion.
+aedes_add_neurons(
+  c("648518347644413663", "648518347482127812"),
+  superclass = "cb_intrinsic", class = "KC", status = "adequate")
+
+# Commit for real
+aedes_add_neurons(
+  c("648518347644413663", "648518347482127812"),
+  dryrun = FALSE, superclass = "cb_intrinsic", class = "KC",
+  status = "adequate")
+
+# Add the two neurons and immediately group them together (a fresh group is
+# minted from the serial_ids FlyTable assigns on insert)
+aedes_add_neurons(
+  c("648518347644413663", "648518347482127812"),
+  dryrun = FALSE, superclass = "cb_intrinsic", class = "KC",
+  status = "adequate", group = TRUE)
+
+# Add them to an existing group by giving its serial_id-style id explicitly
+aedes_add_neurons(
+  c("648518347644413663", "648518347482127812"),
+  dryrun = FALSE, superclass = "cb_intrinsic", class = "KC",
+  status = "adequate", group = 12345)
+
+# Skip soma/side auto-fill (e.g. neurons with no soma in the volume)
+aedes_add_neurons("648518347644413663",
+                  superclass = "cb_intrinsic", class = "KC",
+                  status = "missing soma",
+                  soma = FALSE, side = FALSE)
+
+# Per-row metadata via a data.frame: one `type` per id.
+df <- data.frame(
+  root_id    = c("648518347644413663", "648518347482127812"),
+  superclass = "cb_intrinsic",
+  class      = "KC",
+  type       = c("KC1", "KC2"),
+  status     = "adequate",
+  stringsAsFactors = FALSE)
+aedes_add_neurons(df)
+}
+}
+\seealso{
+\code{\link[=aedes_set_meta]{aedes_set_meta()}} for pure metadata updates on rows already
+present in \code{aedes_main}; \code{\link[=aedes_set_group]{aedes_set_group()}} for group assignment;
+\code{\link[=aedes_key_point]{aedes_key_point()}}, \code{\link[=aedes_soma_position]{aedes_soma_position()}}, \code{\link[=aedes_point_side]{aedes_point_side()}} for
+the auto-fill helpers.
 }

@@ -7,7 +7,7 @@ test_that("xform_aedes moves points between Aedes and FlyWire space", {
   fly <- xform_aedes(pt, sample = "aedes", reference = "FlyWire", units = "microns")
 
   expect_equal(dim(fly), dim(pt))
-  expect_true(all(is.finite(fly)))
+  expect_equal(sum(!is.finite(fly)), 0)
   # the two brains sit in different coordinate frames, so the point must move
   expect_gt(sqrt(sum((fly - pt)^2)), 1)
 })
@@ -43,9 +43,9 @@ test_that("xform_aedes bridges beyond FlyWire to a template brain", {
 
   jrc <- xform_aedes(aedes_pt(), sample = "aedes", reference = "JRC2018F", units = "microns")
 
-  expect_true(all(is.finite(jrc)))
+  expect_equal(sum(!is.finite(jrc)), 0)
   # JRC2018F spans roughly 628 x 292 x 182 um; a central brain point lands inside
-  expect_true(all(jrc > 0))
+  expect_gt(min(jrc), 0)
   expect_lt(jrc[1], 628)
   expect_lt(jrc[2], 292)
 })
