@@ -15,3 +15,4 @@
 ^\.claude$
 ^CITATION\.cff$
 ^\.zenodo\.json$
+^man/figures/.*\.gif$
