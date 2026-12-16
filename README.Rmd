@@ -145,6 +145,25 @@ cf_cosine_plot(gpn_ids, heatmap = T, partners = 'in', group = FALSE, threshold =
 ```
 
 
+## Mapping between fly and mosquito brains
+
+`xform_aedes()` maps neurons, meshes and points between *Aedes* space and
+FlyWire, or any fly template brain the natverse can bridge to. The transform
+was built from cognate neurons, i.e. cell types identified in both datasets
+(see [2025aedes](https://github.com/flyconnectome/2025aedes)).
+
+```r
+# FlyWire neurons (nm) into Aedes space
+fly_in_aedes <- xform_aedes(flywire_neurons, sample = "FlyWire", reference = "aedes")
+# Aedes neurons into the JRC2018F fly template
+aedes_in_jrc <- xform_aedes(aedes_neurons, sample = "aedes", reference = "JRC2018F")
+```
+
+The FAFB neuropils (left) and the EPG neurons of the central complex (right),
+warped from FlyWire into *Aedes* space:
+
+<img src="man/figures/xform-fafbnp-fafb2aedes.gif" width="49%" alt="FAFB neuropils moving from an affine-only alignment to their warped position in Aedes space" /> <img src="man/figures/xform-epg-fafb2aedes.gif" width="49%" alt="FlyWire EPG neuron meshes warping onto their Aedes counterparts" />
+
 ## Notes
 
 - Access to the Aedes segmentation depends on your CAVE dataset permissions.

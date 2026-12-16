@@ -41,6 +41,12 @@ Suggests:
     natcpp (>= 0.3.2),
     gifski,
     ggplot2,
+    elmr,
+    nat.flybrains,
+    nat.ggplot,
+    nat.jrcbrains,
+    nat.templatebrains,
+    neuprintr,
     knitr,
     RcppSimdJson,
     rgl,
@@ -54,6 +60,11 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 Remotes:
     natverse/nat,
+    natverse/elmr,
+    natverse/nat.flybrains,
+    natverse/nat.ggplot,
+    natverse/nat.jrcbrains,
+    natverse/neuprintr,
     natverse/fafbseg,
     natverse/coconat,
     natverse/coconatfly

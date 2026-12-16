@@ -36,6 +36,7 @@ export(choose_aedes)
 export(read_aedes_neurons)
 export(register_aedes_coconat)
 export(with_aedes)
+export(xform_aedes)
 import(fafbseg)
 importFrom(bit64,"%in%")
 importFrom(dplyr,
