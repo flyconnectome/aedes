@@ -60,6 +60,8 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 Remotes:
     natverse/nat,
+    natverse/elmr,
+    natverse/nat.flybrains,
     natverse/nat.ggplot,
     natverse/nat.jrcbrains,
     natverse/neuprintr,
