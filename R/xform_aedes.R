@@ -191,7 +191,7 @@ xform_aedes <- function(x,
       sample = sample, reference = reference, via = via
     ),
     error = function(e) {
-      if (!grepl("No path", conditionMessage(e))) stop(e)
+      if (!grepl("No path|no known bridging registrations", conditionMessage(e))) stop(e)
       stop(
         "No registration path between \"", sample, "\" and \"", reference, "\".\n",
         "  Which fly spaces are reachable depends on the bridging registrations ",

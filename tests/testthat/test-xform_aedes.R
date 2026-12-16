@@ -40,6 +40,15 @@ test_that("xform_aedes bridges beyond FlyWire to a template brain", {
   skip_if_not_installed("Morpho")
   skip_if_not_installed("nat.templatebrains")
   skip_if_not_installed("nat.jrcbrains")
+  # the FlyWire -> JRC2018F registration is a separate download (not on CI runners)
+  for (bridging_package in c("nat.flybrains", "nat.jrcbrains", "elmr", "fafbseg")) {
+    requireNamespace(bridging_package, quietly = TRUE)
+  }
+  path_found <- tryCatch({
+    nat.templatebrains:::shortest_bridging_seq("FLYWIRE", "JRC2018F")
+    TRUE
+  }, error = function(e) FALSE)
+  skip_if_not(path_found, "no FLYWIRE -> JRC2018F bridging registration installed")
 
   jrc <- xform_aedes(aedes_pt(), sample = "aedes", reference = "JRC2018F", units = "microns")
 
