@@ -101,3 +101,25 @@ test_that("aedes_mirror defaults to tps method", {
     unname(aedes_mirror(pts, method = "tps"))
   )
 })
+
+test_that("bundled mirror registration has valid precomputed coefficients", {
+  skip_if_not_installed("Morpho")
+  reg <- readRDS(system.file("extdata", "aedes_aedesSym2_tps.rds",
+                             package = "aedes", mustWork = TRUE))
+  funs <- aedes:::.aedes_mirror_reg_symmetric()
+  # a spline that was solved for these landmarks passes through them
+  expect_equal(unname(funs$to_sym(reg$refmat)), reg$tarmat, tolerance = 1e-4)
+  expect_equal(unname(funs$from_sym(reg$tarmat)), reg$refmat, tolerance = 1e-4)
+})
+
+test_that("aedes_mirror tps method is its own inverse and swaps sides", {
+  skip_if_not_installed("Morpho")
+  # known left-side soma, see aedes_point_side()
+  pt <- cbind(33038 * 16, 5956 * 16, 3550 * 45)
+  mirrored <- aedes_mirror(pt)
+
+  expect_equal(aedes_point_side(rbind(pt, mirrored)), c("L", "R"))
+  expect_equal(unname(aedes_mirror(mirrored)), pt, tolerance = 1e-3)
+  expect_equal(unname(aedes_mirror(pt / 1e3, units = "microns")),
+               unname(mirrored) / 1e3)
+})

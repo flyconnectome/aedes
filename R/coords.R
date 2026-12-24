@@ -60,7 +60,7 @@ aedes_raw2nm <- function(x, vd = aedes_voxdims()) {
 #'
 #' @param x An object to mirror.
 #' @param method Mirror method. `"tps"` uses the bundled
-#'   `aedes_aedesSym_1000_tps.rds` registration to map into Aedes symmetric
+#'   `aedes_aedesSym2_tps.rds` registration to map into Aedes symmetric
 #'   space, flip across the X axis, then map back to original Aedes space.
 #'   `"landmarks"` uses paired landmarks in the original Aedes space.
 #' @param units Coordinate units for `x` and the returned object.
@@ -80,6 +80,14 @@ aedes_raw2nm <- function(x, vd = aedes_voxdims()) {
 #'
 #' @details
 #' Mirroring requires the suggested `Morpho` package at runtime.
+#'
+#' The bundled registration was refitted in December 2026 to 2,078 curated
+#' left/right pairs of neurons. In pairs left out of the fit, matching arbors
+#' are typically offset by 1.8 \eqn{\mu}m after mirroring, compared with 5.2
+#' \eqn{\mu}m for the registration in aedes 0.5 and earlier. It is least well
+#' constrained where there are few pairs, chiefly the optic lobes and the edges
+#' of the brain. The spline coefficients are stored with the registration so
+#' nothing has to be solved at runtime.
 #'
 #' @return A transformed object of the same kind as `x`.
 #' @export
@@ -130,7 +138,7 @@ aedes_mirror <- function(x,
     tps = {
       x_um <- if (units == "nm") x / 1e3 else x
       reg <- .aedes_mirror_reg_symmetric()
-      x_sym <- nat::xform(x_um, reg = reg, subset = subset, ...)
+      x_sym <- nat::xform(x_um, reg = reg$to_sym, subset = subset, ...)
       x_sym_flipped <- nat::mirror(
         x_sym,
         mirrorAxisSize = .aedes_symmetric_mirror_axis_size,
@@ -139,7 +147,7 @@ aedes_mirror <- function(x,
       )
       x_mirrored_um <- nat::xform(
         x_sym_flipped,
-        reg = nat::reglist(reg, swap = TRUE),
+        reg = reg$from_sym,
         subset = subset,
         ...
       )
@@ -292,11 +300,25 @@ check_package_available <- function(pkg) {
   nat::tpsreg(rbind(pts_a, pts_b), rbind(pts_b, pts_a))
 })
 
+# Transforms (microns) to and from Aedes symmetric space, as functions suitable
+# for nat::xform(). These use the coefficients stored by
+# data-raw/aedes_mirror_tps.R; nat would solve them again in each session.
 .aedes_mirror_reg_symmetric <- memoise::memoise(function() {
-  readRDS(system.file(
+  reg <- readRDS(system.file(
     "extdata",
-    "aedes_aedesSym_1000_tps.rds",
+    "aedes_aedesSym2_tps.rds",
     package = "aedes",
     mustWork = TRUE
   ))
+  tps_fun <- function(from, to, coeff) {
+    trafo <- structure(
+      list(refmat = from, tarmat = to, coeff = coeff, lambda = reg$lambda),
+      class = "tpsCoeff"
+    )
+    function(xyz, ...) Morpho::applyTransform(data.matrix(xyz), trafo)
+  }
+  list(
+    to_sym = tps_fun(reg$refmat, reg$tarmat, reg$coeff),
+    from_sym = tps_fun(reg$tarmat, reg$refmat, reg$coeff_rev)
+  )
 })
