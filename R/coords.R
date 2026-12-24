@@ -137,17 +137,11 @@ aedes_mirror <- function(x,
     },
     tps = {
       x_um <- if (units == "nm") x / 1e3 else x
-      reg <- .aedes_mirror_reg_symmetric()
-      x_sym <- nat::xform(x_um, reg = reg$to_sym, subset = subset, ...)
-      x_sym_flipped <- nat::mirror(
-        x_sym,
-        mirrorAxisSize = .aedes_symmetric_mirror_axis_size,
-        mirrorAxis = "X",
-        transform = "flip"
-      )
+      # a single point, which nat::xform() would reject
+      if (is.numeric(x_um) && is.null(dim(x_um))) x_um <- matrix(x_um, ncol = 3)
       x_mirrored_um <- nat::xform(
-        x_sym_flipped,
-        reg = reg$from_sym,
+        x_um,
+        reg = .aedes_mirror_reg_symmetric(),
         subset = subset,
         ...
       )
@@ -300,25 +294,29 @@ check_package_available <- function(pkg) {
   nat::tpsreg(rbind(pts_a, pts_b), rbind(pts_b, pts_a))
 })
 
-# Transforms (microns) to and from Aedes symmetric space, as functions suitable
-# for nat::xform(). These use the coefficients stored by
-# data-raw/aedes_mirror_tps.R; nat would solve them again in each session.
-.aedes_mirror_reg_symmetric <- memoise::memoise(function() {
-  reg <- readRDS(system.file(
+# Solved splines (microns) to and from Aedes symmetric space, made by
+# data-raw/aedes_mirror_tps.R.
+.aedes_sym_splines <- function() {
+  readRDS(system.file(
     "extdata",
     "aedes_aedesSym2_tps.rds",
     package = "aedes",
     mustWork = TRUE
   ))
-  tps_fun <- function(from, to, coeff) {
-    trafo <- structure(
-      list(refmat = from, tarmat = to, coeff = coeff, lambda = reg$lambda),
-      class = "tpsCoeff"
-    )
-    function(xyz, ...) Morpho::applyTransform(data.matrix(xyz), trafo)
-  }
-  list(
-    to_sym = tps_fun(reg$refmat, reg$tarmat, reg$coeff),
-    from_sym = tps_fun(reg$tarmat, reg$refmat, reg$coeff_rev)
-  )
+}
+
+# Wrap a solved spline as a function that nat::xform() can use. nat::tpsreg()
+# objects ignore stored coefficients and are solved again in each session.
+.tps_fun <- function(trafo) {
+  force(trafo)
+  function(xyz, threads = 0, ...)
+    Morpho::applyTransform(data.matrix(xyz), trafo, threads = threads)
+}
+
+# The whole mirror: to symmetric space, flip across X, and back
+.aedes_mirror_reg_symmetric <- memoise::memoise(function() {
+  splines <- .aedes_sym_splines()
+  flip <- diag(c(-1, 1, 1, 1))
+  flip[1, 4] <- .aedes_symmetric_mirror_axis_size
+  nat::reglist(.tps_fun(splines$to_sym), flip, .tps_fun(splines$from_sym))
 })
