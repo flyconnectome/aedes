@@ -1,3 +1,38 @@
+# aedes 0.6
+
+This version has a more accurate left-right mirror and new functions to measure
+how much of the synapse table is captured by proofread neurons. Note that
+`aedes_mirror()` now returns slightly different coordinates.
+
+* `aedes_mirror()` uses a new registration fitted to 2,078 curated left/right
+  neuron pairs. The typical offset between matching arbors in held-out pairs
+  falls from 5.2 to 1.8 microns. The solved splines are bundled, so there is no
+  slow first call. (#49)
+* `aedes_point_side()` uses the new registration too. Of 17,002 somata none
+  switches between left and right, but 104 move into or out of `"M"`. (#49)
+* `aedes_mirror(subset=)` now leaves the other neurons where they are, rather
+  than flipping them without registration. (#49)
+* The scripts and root ids used to fit the mirror are in `data-raw`. (#49)
+* New `aedes_synapse_capture()`, `aedes_capture_summary()` and
+  `aedes_plot_capture()`: the fraction of all synapses captured by bodies ranked
+  by proofreading tier then synapse count, optionally by region. New
+  `aedes_synapses_in_mesh()` finds synapses inside a neuropil mesh. (#47)
+* The snapshot server can compute capture curves after each publish for the QC
+  dashboard (`SYNSNAP_CAPTURE=1`, see `inst/scripts/synsnap-capture.R`). (#47)
+* `synsnap-cron.sh` now exports every variable in its env file, so
+  `SYNSNAP_THREADS` takes effect. (#47)
+* `aedes_snapshot_url()` is exported. (#47)
+* When `aedes.version` is `"now"`, all the steps of a chained call such as
+  `cf_cosine_plot(cf_ids(aedes=))` use the same time, so they agree about root
+  ids and can share cached results. (#46)
+
+Committed directly to `main`:
+
+* The connectivity clustering vignette shows how to separate ipsilateral and
+  contralateral partners. (e8b9899)
+
+**Full diff**: <https://github.com/flyconnectome/aedes/compare/v0.5...v0.6>
+
 # aedes 0.5
 
 This version adds local synapse snapshots: a downloadable copy of the full
@@ -31,15 +66,6 @@ ungroups (use `group = NA`).
   centroid columns (`static.parquet` 2.9 GB to 1.8 GB). (#28, #31)
 * Fixes for empty integer64 lookups on older bit64 (#39) and downloads of
   manifests listing only full snapshots (#40).
-* New `aedes_synapse_capture()`, `aedes_capture_summary()` and
-  `aedes_plot_capture()`: the fraction of all synapses captured by bodies ranked
-  by proofreading tier then synapse count, optionally by region. New
-  `aedes_synapses_in_mesh()` finds synapses inside a neuropil mesh.
-* The snapshot server can compute capture curves after each publish for the QC
-  dashboard (`SYNSNAP_CAPTURE=1`, see `inst/scripts/synsnap-capture.R`).
-* `synsnap-cron.sh` now exports every variable in its env file, so
-  `SYNSNAP_THREADS` takes effect.
-* `aedes_snapshot_url()` is exported.
 * `aedes_predict_group()` takes the type-derived id from the whole `aedes_main`
   table, so a neuron's `pgroup` no longer depends on which other neurons are
   in the query. (#45)
