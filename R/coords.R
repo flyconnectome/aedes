@@ -60,7 +60,7 @@ aedes_raw2nm <- function(x, vd = aedes_voxdims()) {
 #'
 #' @param x An object to mirror.
 #' @param method Mirror method. `"tps"` uses the bundled
-#'   `aedes_aedesSym_1000_tps.rds` registration to map into Aedes symmetric
+#'   `aedes_aedesSym2_tps.rds` registration to map into Aedes symmetric
 #'   space, flip across the X axis, then map back to original Aedes space.
 #'   `"landmarks"` uses paired landmarks in the original Aedes space.
 #' @param units Coordinate units for `x` and the returned object.
@@ -80,6 +80,14 @@ aedes_raw2nm <- function(x, vd = aedes_voxdims()) {
 #'
 #' @details
 #' Mirroring requires the suggested `Morpho` package at runtime.
+#'
+#' The bundled registration was refitted in December 2026 to 2,078 curated
+#' left/right pairs of neurons. In pairs left out of the fit, matching arbors
+#' are typically offset by 1.8 \eqn{\mu}m after mirroring, compared with 5.2
+#' \eqn{\mu}m for the registration in aedes 0.5 and earlier. It is least well
+#' constrained where there are few pairs, chiefly the optic lobes and the edges
+#' of the brain. The spline coefficients are stored with the registration so
+#' nothing has to be solved at runtime.
 #'
 #' @return A transformed object of the same kind as `x`.
 #' @export
@@ -129,17 +137,11 @@ aedes_mirror <- function(x,
     },
     tps = {
       x_um <- if (units == "nm") x / 1e3 else x
-      reg <- .aedes_mirror_reg_symmetric()
-      x_sym <- nat::xform(x_um, reg = reg, subset = subset, ...)
-      x_sym_flipped <- nat::mirror(
-        x_sym,
-        mirrorAxisSize = .aedes_symmetric_mirror_axis_size,
-        mirrorAxis = "X",
-        transform = "flip"
-      )
+      # a single point, which nat::xform() would reject
+      if (is.numeric(x_um) && is.null(dim(x_um))) x_um <- matrix(x_um, ncol = 3)
       x_mirrored_um <- nat::xform(
-        x_sym_flipped,
-        reg = nat::reglist(reg, swap = TRUE),
+        x_um,
+        reg = .aedes_mirror_reg_symmetric(),
         subset = subset,
         ...
       )
@@ -292,11 +294,29 @@ check_package_available <- function(pkg) {
   nat::tpsreg(rbind(pts_a, pts_b), rbind(pts_b, pts_a))
 })
 
-.aedes_mirror_reg_symmetric <- memoise::memoise(function() {
+# Solved splines (microns) to and from Aedes symmetric space, made by
+# data-raw/aedes_mirror_tps.R.
+.aedes_sym_splines <- function() {
   readRDS(system.file(
     "extdata",
-    "aedes_aedesSym_1000_tps.rds",
+    "aedes_aedesSym2_tps.rds",
     package = "aedes",
     mustWork = TRUE
   ))
+}
+
+# Wrap a solved spline as a function that nat::xform() can use. nat::tpsreg()
+# objects ignore stored coefficients and are solved again in each session.
+.tps_fun <- function(trafo) {
+  force(trafo)
+  function(xyz, threads = 0, ...)
+    Morpho::applyTransform(data.matrix(xyz), trafo, threads = threads)
+}
+
+# The whole mirror: to symmetric space, flip across X, and back
+.aedes_mirror_reg_symmetric <- memoise::memoise(function() {
+  splines <- .aedes_sym_splines()
+  flip <- diag(c(-1, 1, 1, 1))
+  flip[1, 4] <- .aedes_symmetric_mirror_axis_size
+  nat::reglist(.tps_fun(splines$to_sym), flip, .tps_fun(splines$from_sym))
 })

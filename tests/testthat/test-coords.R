@@ -83,16 +83,6 @@ test_that("suggested package check reports missing packages clearly", {
   )
 })
 
-test_that("aedes_mirror tps method mirrors through bundled registration", {
-  pts <- rbind(c(100, 200, 150), c(300, 250, 120))
-
-  mirrored <- aedes_mirror(pts, method = "tps")
-
-  expect_equal(dim(mirrored), dim(pts))
-  expect_true(all(is.finite(mirrored)))
-  expect_false(isTRUE(all.equal(unname(mirrored), unname(pts))))
-})
-
 test_that("aedes_mirror defaults to tps method", {
   pts <- rbind(c(100, 200, 150), c(300, 250, 120))
 
@@ -100,4 +90,35 @@ test_that("aedes_mirror defaults to tps method", {
     unname(aedes_mirror(pts)),
     unname(aedes_mirror(pts, method = "tps"))
   )
+})
+
+test_that("bundled mirror splines pass through their landmarks", {
+  skip_if_not_installed("Morpho")
+  for (trafo in aedes:::.aedes_sym_splines()) {
+    expect_equal(aedes:::.tps_fun(trafo)(trafo$refmat), trafo$tarmat,
+                 tolerance = 1e-4)
+  }
+})
+
+test_that("aedes_mirror tps method is its own inverse and swaps sides", {
+  skip_if_not_installed("Morpho")
+  # known left-side soma, see aedes_point_side()
+  pt <- c(33038 * 16, 5956 * 16, 3550 * 45)
+  mirrored <- aedes_mirror(pt)
+
+  expect_equal(dim(mirrored), c(1L, 3L))
+  expect_equal(aedes_point_side(rbind(pt, mirrored)), c("L", "R"))
+  expect_equal(c(aedes_mirror(mirrored)), pt, tolerance = 1e-3)
+  expect_equal(aedes_mirror(pt / 1e3, units = "microns"), mirrored / 1e3)
+})
+
+test_that("aedes_mirror tps method only moves neurons in subset", {
+  skip_if_not_installed("Morpho")
+  n <- nat::Cell07PNs[1:2]
+  mirrored <- aedes_mirror(n, units = "microns", subset = 1)
+
+  expect_equal(nat::xyzmatrix(mirrored[[2]]), nat::xyzmatrix(n[[2]]))
+  expect_equal(nat::xyzmatrix(mirrored[[1]]),
+               aedes_mirror(nat::xyzmatrix(n[[1]]), units = "microns"),
+               ignore_attr = TRUE)
 })

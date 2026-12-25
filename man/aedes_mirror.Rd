@@ -20,7 +20,7 @@ aedes_mirror(
 \item{x}{An object to mirror.}
 
 \item{method}{Mirror method. \code{"tps"} uses the bundled
-\code{aedes_aedesSym_1000_tps.rds} registration to map into Aedes symmetric
+\code{aedes_aedesSym2_tps.rds} registration to map into Aedes symmetric
 space, flip across the X axis, then map back to original Aedes space.
 \code{"landmarks"} uses paired landmarks in the original Aedes space.}
 
@@ -54,6 +54,14 @@ neurons, neuronlists, dotprops and coordinate matrices.
 }
 \details{
 Mirroring requires the suggested \code{Morpho} package at runtime.
+
+The bundled registration was refitted in December 2026 to 2,078 curated
+left/right pairs of neurons. In pairs left out of the fit, matching arbors
+are typically offset by 1.8 \eqn{\mu}m after mirroring, compared with 5.2
+\eqn{\mu}m for the registration in aedes 0.5 and earlier. It is least well
+constrained where there are few pairs, chiefly the optic lobes and the edges
+of the brain. The spline coefficients are stored with the registration so
+nothing has to be solved at runtime.
 }
 \examples{
 \dontrun{
