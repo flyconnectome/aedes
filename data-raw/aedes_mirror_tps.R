@@ -1,8 +1,9 @@
-## Builds inst/extdata/aedes_aedesSym2_tps.rds, used by aedes_mirror().
+## Builds inst/extdata/aedes_aedesSym2_tps.rds, used by aedes_mirror(). Step 3 of
+## 3, after aedes_mirror_fetch.R and aedes_mirror_fit.py.
 ##
 ## The landmarks map Aedes space to a symmetric space (microns) and were refitted
 ## (2026-12-24) to 2,078 curated 1 left : 1 right neuron pairs with
-## 2026-12-24-lrmirror-fit.py in https://github.com/flyconnectome/2025aedes.
+## data-raw/aedes_mirror_fit.py.
 ##
 ## The splines are solved here in both directions, since solving ~4,000 landmarks
 ## takes several seconds each way. Each is a Morpho tpsCoeff object, to be used
