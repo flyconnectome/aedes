@@ -36,7 +36,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Set default version selection for Aedes helpers</h1>
-      <small class="dont-index">Source: <a href="https://github.com/flyconnectome/aedes/blob/main/R/meta.R" class="external-link"><code>R/meta.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/flyconnectome/aedes/blob/v0.5/R/meta.R" class="external-link"><code>R/meta.R</code></a></small>
       <div class="d-none name"><code>aedes_set_version.Rd</code></div>
     </div>
 
@@ -54,19 +54,13 @@
 
 
 <dl><dt id="arg-which">which<a class="anchor" aria-label="anchor" href="#arg-which"></a></dt>
-<dd><p>One of <code>"now"</code> or <code>"latest"</code>, or a materialisation version
-(number) or timestamp (<code>POSIXct</code>).</p></dd>
+<dd><p>One of <code>"now"</code> or <code>"latest"</code> (or explicit selector).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The package sets <code>"now"</code> when it loads, unless the <code>aedes.version</code>
 option is already set (e.g. in your <code>.Rprofile</code>).</p>
-<p><code>"now"</code> is the time of the outermost call to an aedes, coconat or
-coconatfly function, so that all the steps of e.g.
-<code>cf_cosine_plot(cf_ids(aedes = "/type:MBON.+"))</code> see the same time. To use
-one time across several calls, set a fixed time, e.g.
-<code>aedes_set_version(Sys.time())</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

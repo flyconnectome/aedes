@@ -28,7 +28,7 @@ aedes_mirror(
 
 - method:
 
-  Mirror method. `"tps"` uses the bundled `aedes_aedesSym2_tps.rds`
+  Mirror method. `"tps"` uses the bundled `aedes_aedesSym_1000_tps.rds`
   registration to map into Aedes symmetric space, flip across the X
   axis, then map back to original Aedes space. `"landmarks"` uses paired
   landmarks in the original Aedes space.
@@ -77,14 +77,6 @@ A transformed object of the same kind as `x`.
 ## Details
 
 Mirroring requires the suggested `Morpho` package at runtime.
-
-The bundled registration was refitted in December 2026 to 2,078 curated
-left/right pairs of neurons. In pairs left out of the fit, matching
-arbors are typically offset by 1.8 \\\mu\\m after mirroring, compared
-with 5.2 \\\mu\\m for the registration in aedes 0.5 and earlier. It is
-least well constrained where there are few pairs, chiefly the optic
-lobes and the edges of the brain. The spline coefficients are stored
-with the registration so nothing has to be solved at runtime.
 
 ## Examples
 
