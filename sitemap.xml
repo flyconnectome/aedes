@@ -22,6 +22,7 @@
 <url><loc>/reference/aedes_mirror.html</loc></url>
 <url><loc>/reference/aedes_neuropil_mesh.html</loc></url>
 <url><loc>/reference/aedes_partner_summary.html</loc></url>
+<url><loc>/reference/aedes_plot_capture.html</loc></url>
 <url><loc>/reference/aedes_point_side.html</loc></url>
 <url><loc>/reference/aedes_predict_group.html</loc></url>
 <url><loc>/reference/aedes_sequential_update.html</loc></url>
@@ -29,10 +30,13 @@
 <url><loc>/reference/aedes_set_meta.html</loc></url>
 <url><loc>/reference/aedes_set_version.html</loc></url>
 <url><loc>/reference/aedes_snapshot_root.html</loc></url>
+<url><loc>/reference/aedes_snapshot_url.html</loc></url>
 <url><loc>/reference/aedes_soma_l2_stats.html</loc></url>
 <url><loc>/reference/aedes_soma_position.html</loc></url>
 <url><loc>/reference/aedes_soma_side.html</loc></url>
+<url><loc>/reference/aedes_synapse_capture.html</loc></url>
 <url><loc>/reference/aedes_synapse_data.html</loc></url>
+<url><loc>/reference/aedes_synapses_in_mesh.html</loc></url>
 <url><loc>/reference/aedes_update_snapshot.html</loc></url>
 <url><loc>/reference/aedes_use_snapshot.html</loc></url>
 <url><loc>/reference/aedes_voxdims.html</loc></url>

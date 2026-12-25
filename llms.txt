@@ -276,6 +276,15 @@ Summarise synaptic partners.
   publish Aedes synapse snapshots
 - [`aedes_synapse_data()`](aedes_synapse_data.md) : Lazy access to all
   synapses in a local snapshot
+- [`aedes_snapshot_url()`](aedes_snapshot_url.md) : Address of the
+  published synapse snapshots
+- [`aedes_synapse_capture()`](aedes_synapse_capture.md)
+  [`aedes_capture_summary()`](aedes_synapse_capture.md) : Cumulative
+  synapse capture by ranked body
+- [`aedes_plot_capture()`](aedes_plot_capture.md) : Plot cumulative
+  synapse capture
+- [`aedes_synapses_in_mesh()`](aedes_synapses_in_mesh.md) : Find
+  synapses inside a mesh
 
 ## Low level CAVE access
 

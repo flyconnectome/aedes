@@ -1,5 +1,58 @@
 # Changelog
 
+## aedes 0.6
+
+This version has a more accurate left-right mirror and new functions to
+measure how much of the synapse table is captured by proofread neurons.
+Note that [`aedes_mirror()`](../reference/aedes_mirror.md) now returns
+slightly different coordinates.
+
+- [`aedes_mirror()`](../reference/aedes_mirror.md) uses a new
+  registration fitted to 2,078 curated left/right neuron pairs. The
+  typical offset between matching arbors in held-out pairs falls from
+  5.2 to 1.8 microns. The solved splines are bundled, so there is no
+  slow first call.
+  ([\#49](https://github.com/flyconnectome/aedes/issues/49))
+- [`aedes_point_side()`](../reference/aedes_point_side.md) uses the new
+  registration too. Of 17,002 somata none switches between left and
+  right, but 104 move into or out of `"M"`.
+  ([\#49](https://github.com/flyconnectome/aedes/issues/49))
+- `aedes_mirror(subset=)` now leaves the other neurons where they are,
+  rather than flipping them without registration.
+  ([\#49](https://github.com/flyconnectome/aedes/issues/49))
+- The scripts and root ids used to fit the mirror are in `data-raw`.
+  ([\#49](https://github.com/flyconnectome/aedes/issues/49))
+- New
+  [`aedes_synapse_capture()`](../reference/aedes_synapse_capture.md),
+  [`aedes_capture_summary()`](../reference/aedes_synapse_capture.md) and
+  [`aedes_plot_capture()`](../reference/aedes_plot_capture.md): the
+  fraction of all synapses captured by bodies ranked by proofreading
+  tier then synapse count, optionally by region. New
+  [`aedes_synapses_in_mesh()`](../reference/aedes_synapses_in_mesh.md)
+  finds synapses inside a neuropil mesh.
+  ([\#47](https://github.com/flyconnectome/aedes/issues/47))
+- The snapshot server can compute capture curves after each publish for
+  the QC dashboard (`SYNSNAP_CAPTURE=1`, see
+  `inst/scripts/synsnap-capture.R`).
+  ([\#47](https://github.com/flyconnectome/aedes/issues/47))
+- `synsnap-cron.sh` now exports every variable in its env file, so
+  `SYNSNAP_THREADS` takes effect.
+  ([\#47](https://github.com/flyconnectome/aedes/issues/47))
+- [`aedes_snapshot_url()`](../reference/aedes_snapshot_url.md) is
+  exported. ([\#47](https://github.com/flyconnectome/aedes/issues/47))
+- When `aedes.version` is `"now"`, all the steps of a chained call such
+  as `cf_cosine_plot(cf_ids(aedes=))` use the same time, so they agree
+  about root ids and can share cached results.
+  ([\#46](https://github.com/flyconnectome/aedes/issues/46))
+
+Committed directly to `main`:
+
+- The connectivity clustering vignette shows how to separate ipsilateral
+  and contralateral partners. (e8b9899)
+
+**Full diff**:
+<https://github.com/flyconnectome/aedes/compare/v0.5...v0.6>
+
 ## aedes 0.5
 
 This version adds local synapse snapshots: a downloadable copy of the

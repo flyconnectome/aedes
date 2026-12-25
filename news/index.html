@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">aedes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,9 +36,30 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/flyconnectome/aedes/blob/v0.5/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/flyconnectome/aedes/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6" id="aedes-06">aedes 0.6<a class="anchor" aria-label="anchor" href="#aedes-06"></a></h2>
+<p>This version has a more accurate left-right mirror and new functions to measure how much of the synapse table is captured by proofread neurons. Note that <code><a href="../reference/aedes_mirror.html">aedes_mirror()</a></code> now returns slightly different coordinates.</p>
+<ul><li>
+<code><a href="../reference/aedes_mirror.html">aedes_mirror()</a></code> uses a new registration fitted to 2,078 curated left/right neuron pairs. The typical offset between matching arbors in held-out pairs falls from 5.2 to 1.8 microns. The solved splines are bundled, so there is no slow first call. (<a href="https://github.com/flyconnectome/aedes/issues/49" class="external-link">#49</a>)</li>
+<li>
+<code><a href="../reference/aedes_point_side.html">aedes_point_side()</a></code> uses the new registration too. Of 17,002 somata none switches between left and right, but 104 move into or out of <code>"M"</code>. (<a href="https://github.com/flyconnectome/aedes/issues/49" class="external-link">#49</a>)</li>
+<li>
+<code>aedes_mirror(subset=)</code> now leaves the other neurons where they are, rather than flipping them without registration. (<a href="https://github.com/flyconnectome/aedes/issues/49" class="external-link">#49</a>)</li>
+<li>The scripts and root ids used to fit the mirror are in <code>data-raw</code>. (<a href="https://github.com/flyconnectome/aedes/issues/49" class="external-link">#49</a>)</li>
+<li>New <code><a href="../reference/aedes_synapse_capture.html">aedes_synapse_capture()</a></code>, <code><a href="../reference/aedes_synapse_capture.html">aedes_capture_summary()</a></code> and <code><a href="../reference/aedes_plot_capture.html">aedes_plot_capture()</a></code>: the fraction of all synapses captured by bodies ranked by proofreading tier then synapse count, optionally by region. New <code><a href="../reference/aedes_synapses_in_mesh.html">aedes_synapses_in_mesh()</a></code> finds synapses inside a neuropil mesh. (<a href="https://github.com/flyconnectome/aedes/issues/47" class="external-link">#47</a>)</li>
+<li>The snapshot server can compute capture curves after each publish for the QC dashboard (<code>SYNSNAP_CAPTURE=1</code>, see <code>inst/scripts/synsnap-capture.R</code>). (<a href="https://github.com/flyconnectome/aedes/issues/47" class="external-link">#47</a>)</li>
+<li>
+<code>synsnap-cron.sh</code> now exports every variable in its env file, so <code>SYNSNAP_THREADS</code> takes effect. (<a href="https://github.com/flyconnectome/aedes/issues/47" class="external-link">#47</a>)</li>
+<li>
+<code><a href="../reference/aedes_snapshot_url.html">aedes_snapshot_url()</a></code> is exported. (<a href="https://github.com/flyconnectome/aedes/issues/47" class="external-link">#47</a>)</li>
+<li>When <code>aedes.version</code> is <code>"now"</code>, all the steps of a chained call such as <code>cf_cosine_plot(cf_ids(aedes=))</code> use the same time, so they agree about root ids and can share cached results. (<a href="https://github.com/flyconnectome/aedes/issues/46" class="external-link">#46</a>)</li>
+</ul><p>Committed directly to <code>main</code>:</p>
+<ul><li>The connectivity clustering vignette shows how to separate ipsilateral and contralateral partners. (e8b9899)</li>
+</ul><p><strong>Full diff</strong>: <a href="https://github.com/flyconnectome/aedes/compare/v0.5...v0.6" class="external-link uri">https://github.com/flyconnectome/aedes/compare/v0.5...v0.6</a></p>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5" id="aedes-05">aedes 0.5<a class="anchor" aria-label="anchor" href="#aedes-05"></a></h2>
 <p>This version adds local synapse snapshots: a downloadable copy of the full synapse table that <code><a href="../reference/aedes_partner_summary.html">aedes_partner_summary()</a></code> (and so coconatfly) can query much faster than CAVE, at the latest materialisation or any later time including now. See the new synapse snapshots vignette. Note also that the default <code>aedes.version</code> is now <code>"now"</code>, and that <code>aedes_set_group(group = 0)</code> no longer ungroups (use <code>group = NA</code>).</p>
