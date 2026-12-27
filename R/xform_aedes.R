@@ -28,6 +28,12 @@
 #' namespace loads. See [nat.templatebrains::bridging_graph()] for what is
 #' actually reachable on a given machine.
 #'
+#' Aedes to FlyWire uses an optic-lobe blend: the cognate-neuron spline
+#' everywhere, except in the FlyWire optic-lobe neuropils (ME, LO, LOP, AME)
+#' and a 40 um margin around them, where it switches smoothly to the Seba/Bella
+#' v5 thin-plate spline, which maps optic-lobe neurons better. This needs the
+#' `nabor` package. FlyWire to Aedes uses the cognate-neuron spline alone.
+#'
 #' Each Aedes direction has its own registration rather than one being inverted
 #' from the other: a thin-plate spline refitted the other way round is not the
 #' inverse of the forward map, and round-tripping through
@@ -217,6 +223,15 @@ xform_aedes <- function(x,
 # while going through Morpho::applyTransform(), which does use the coefficients.
 .aedes_flywire_reg <- memoise::memoise(function(to = c("flywire", "aedes")) {
   to <- match.arg(to)
+  # Aedes -> FlyWire (2026-12-27): the optic-lobe blend, if bundled. It is the thinned ca-own spline
+  # everywhere except the optic lobe, where it is Seba/Bella's v5 TPS (see data-raw/aedes_flywire_pou.R).
+  # It works in nm; this function is called with microns.
+  blend_file <- system.file("extdata", "aedes_flywire_pou.rds", package = "aedes")
+  if (to == "flywire" && nzchar(blend_file)) {
+    check_package_available("nabor")
+    blend <- readRDS(blend_file)
+    return(function(xyz, ...) .aedes_pou_apply(nat::xyzmatrix(xyz) * 1e3, blend) / 1e3)
+  }
   # n = 8000, not 3000. The thinning is a real trade and the lever is n, measured against the FULL
   # 16k-landmark field rather than against another thinning: deviation 8.47 -> 4.80 um, forward
   # NBLAST 0.368 -> 0.410, reverse 0.365 -> 0.451. That closes 48% of the forward and 71% of the
@@ -233,3 +248,33 @@ xform_aedes <- function(x,
   )
   function(xyz, ...) Morpho::applyTransform(xyz, tps_coefficients)
 })
+
+# Apply an optic-lobe blend (class "aedes_pou", data-raw/aedes_flywire_pou.R) to points in nm.
+#   final(x) = (1 - w) * ours(x) + w * other(x), where "ours" is the 2025aedes bridge and "other" is
+#   Seba/Bella's v5 TPS. w is computed at the FlyWire end of the map: it is 1 where the nearest FlyWire
+#   neuropil vertex belongs to an optic-lobe region, falls smoothly to 0 over `transition_um` outside
+#   them, and is tapered to 0 near the protected training neurons (both ends). Returns an n x 3 matrix, nm.
+.aedes_pou_apply <- function(xyz_nm, blend) {
+  smooth01 <- function(s) {
+    s <- pmin(pmax(s, 0), 1)
+    s * s * (3 - 2 * s)
+  }
+  xyz_nm <- nat::xyzmatrix(xyz_nm)
+  y <- Morpho::applyTransform(xyz_nm, blend$coef_ours)
+  fafb_um <- (if (isTRUE(blend$rev_dir)) y else xyz_nm) / 1e3
+  inside <- blend$in_region[nabor::knn(blend$vtx, fafb_um, k = 1)$nn.idx[, 1]]
+  distance_um <- nabor::knn(blend$in_vtx, fafb_um, k = 1)$nn.dists[, 1]
+  w <- ifelse(inside, 1, smooth01(1 - distance_um / blend$transition_um))
+  if (!is.null(blend$protect_um)) {
+    w <- w * smooth01(nabor::knn(blend$protect_um, fafb_um, k = 1)$nn.dists[, 1] / blend$protect_radius_um)
+  }
+  if (!is.null(blend$protect_src_um)) {
+    w <- w * smooth01(nabor::knn(blend$protect_src_um, xyz_nm / 1e3, k = 1)$nn.dists[, 1] / blend$protect_radius_um)
+  }
+  hit <- w > 0
+  if (any(hit)) {
+    other <- Morpho::applyTransform(xyz_nm[hit, , drop = FALSE], blend$coef_other)
+    y[hit, ] <- y[hit, ] + w[hit] * (other - y[hit, ])
+  }
+  y
+}

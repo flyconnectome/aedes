@@ -38,6 +38,7 @@ Suggests:
     duckdb,
     jsonlite,
     Morpho,
+    nabor,
     natcpp (>= 0.3.2),
     gifski,
     ggplot2,
@@ -74,3 +75,4 @@ LazyDataCompression: xz
 Roxygen: list(markdown = TRUE)
 Config/Needs/website: pkgdown
 Config/roxygen2/version: 8.1.0
+RoxygenNote: 7.3.2
