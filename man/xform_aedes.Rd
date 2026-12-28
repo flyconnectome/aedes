@@ -66,11 +66,11 @@ bridging, because their registrations are only added to the graph when their
 namespace loads. See \code{\link[nat.templatebrains:shortest_bridging_seq]{nat.templatebrains::bridging_graph()}} for what is
 actually reachable on a given machine.
 
-Aedes to FlyWire uses an optic-lobe blend: the cognate-neuron spline
+Both directions use an optic-lobe blend: the cognate-neuron spline
 everywhere, except in the FlyWire optic-lobe neuropils (ME, LO, LOP, AME)
 and a 40 um margin around them, where it switches smoothly to the Seba/Bella
 v5 thin-plate spline, which maps optic-lobe neurons better. This needs the
-\code{nabor} package. FlyWire to Aedes uses the cognate-neuron spline alone.
+\code{nabor} package.
 
 Each Aedes direction has its own registration rather than one being inverted
 from the other: a thin-plate spline refitted the other way round is not the

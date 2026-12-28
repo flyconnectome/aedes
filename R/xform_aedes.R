@@ -28,11 +28,11 @@
 #' namespace loads. See [nat.templatebrains::bridging_graph()] for what is
 #' actually reachable on a given machine.
 #'
-#' Aedes to FlyWire uses an optic-lobe blend: the cognate-neuron spline
+#' Both directions use an optic-lobe blend: the cognate-neuron spline
 #' everywhere, except in the FlyWire optic-lobe neuropils (ME, LO, LOP, AME)
 #' and a 40 um margin around them, where it switches smoothly to the Seba/Bella
 #' v5 thin-plate spline, which maps optic-lobe neurons better. This needs the
-#' `nabor` package. FlyWire to Aedes uses the cognate-neuron spline alone.
+#' `nabor` package.
 #'
 #' Each Aedes direction has its own registration rather than one being inverted
 #' from the other: a thin-plate spline refitted the other way round is not the
@@ -223,11 +223,12 @@ xform_aedes <- function(x,
 # while going through Morpho::applyTransform(), which does use the coefficients.
 .aedes_flywire_reg <- memoise::memoise(function(to = c("flywire", "aedes")) {
   to <- match.arg(to)
-  # Aedes -> FlyWire (2026-12-27): the optic-lobe blend, if bundled. It is the thinned ca-own spline
+  # Both directions (2026-12-27): the optic-lobe blend, if bundled. It is the thinned ca-own spline
   # everywhere except the optic lobe, where it is Seba/Bella's v5 TPS (see data-raw/aedes_flywire_pou.R).
   # It works in nm; this function is called with microns.
-  blend_file <- system.file("extdata", "aedes_flywire_pou.rds", package = "aedes")
-  if (to == "flywire" && nzchar(blend_file)) {
+  blend_file <- system.file("extdata", if (to == "flywire") "aedes_flywire_pou.rds" else "flywire_aedes_pou.rds",
+                            package = "aedes")
+  if (nzchar(blend_file)) {
     check_package_available("nabor")
     blend <- readRDS(blend_file)
     return(function(xyz, ...) .aedes_pou_apply(nat::xyzmatrix(xyz) * 1e3, blend) / 1e3)
