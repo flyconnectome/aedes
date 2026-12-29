@@ -1,8 +1,8 @@
 # aedes (development version)
 
 * New `xform_aedes()` maps neurons, dotprops, meshes and coordinates between
-  Aedes and Drosophila FlyWire (FAFB v14.1) space, using bundled thin-plate
-  spline registrations built from cognate neuron pairs.
+  Aedes and Drosophila FAFB (v14.1) space, using bundled registrations built
+  from cognate neuron pairs, with the Seba/Bella v5 spline in the optic lobe.
 
 # aedes 0.5
 
