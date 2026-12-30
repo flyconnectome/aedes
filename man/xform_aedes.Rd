@@ -69,8 +69,9 @@ actually reachable on a given machine.
 Both directions use an optic-lobe blend: the cognate-neuron spline
 everywhere, except in the FlyWire optic-lobe neuropils (ME, LO, LOP, AME)
 and a 40 um margin around them, where it switches smoothly to the Seba/Bella
-v5 thin-plate spline, which maps optic-lobe neurons better. This needs the
-\code{nabor} package.
+v5 thin-plate spline, which maps optic-lobe neurons better. Extra anchors
+hold that spline at the optic-lobe surface, so that the medulla does not
+extend far outside the Aedes brain. This needs the \code{nabor} package.
 
 Each Aedes direction has its own registration rather than one being inverted
 from the other: a thin-plate spline refitted the other way round is not the

@@ -1,9 +1,10 @@
-## Build the bundled Aedes <-> FlyWire OPTIC-LOBE BLENDS (2026-12-27; both directions).
+## Build the bundled Aedes <-> FlyWire OPTIC-LOBE BLENDS (2026-12-30; both directions).
 ##
 ## The 2025aedes repo (https://github.com/flyconnectome/2025aedes) blends its own whole-brain bridge
 ## (ca-own) with Seba/Bella's v5 TPS: Seba's map inside the FlyWire optic-lobe neuropils ME, LO, LOP, AME,
 ## a smooth switch over 40 um outside them, and ca-own everywhere else (and within 8 um of the H1, LT51 and
-## OA-AL2i1 neurons ca-own was trained on). It wins on held-out optic-lobe neurons (82 visual projection
+## OA-AL2i1 neurons ca-own was trained on). Since 2026-12-30, 248 extra anchors hold v5 at the optic-lobe surface, so
+## the medulla no longer leaves the aedes brain by up to 75 um. The blend wins on held-out optic-lobe neurons (82 visual projection
 ## pairs, aedes -> FlyWire NBLAST fw -0.50 -> -0.22, rv 0.13 -> 0.29) and ties ca-own elsewhere.
 ##
 ## That repo ships the blend as ONE self-contained R function (deform/output/wb_aedes2fafb_pou_lowres.rds,
